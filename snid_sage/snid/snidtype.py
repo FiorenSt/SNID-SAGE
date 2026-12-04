@@ -247,6 +247,9 @@ class SNIDResult:
     output_files: Dict[str, str] = field(default_factory=dict)
     input_file: str = ""
 
+    # Post-fit spectroscopic diagnostics (continuum, P-Cygni/absorption kinematics, host lines)
+    spectral_diagnostics: Optional[Dict[str, Any]] = None
+
     def __str__(self) -> str:
         if not self.success:
             return "SNID run failed."

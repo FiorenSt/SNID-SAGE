@@ -412,6 +412,11 @@ Examples:
         action="store_true",
         help="Do not generate plots (by default plots are saved)"
     )
+    output_group.add_argument(
+        "--no-diagnostics",
+        action="store_true",
+        help="Do not compute post-fit spectroscopic diagnostics JSON"
+    )
     
     # General options: rely on global --verbose/--debug from main parser
 
@@ -1040,6 +1045,11 @@ def main(args: argparse.Namespace) -> int:
                 num_best = 0
 
             if num_best == 0:
+                if not args.minimal and not getattr(args, "no_diagnostics", False) and getattr(args, "forced_redshift", None) is not None:
+                    from snid_sage.snid.spectral_diagnostics import save_post_fit_diagnostics
+                    save_post_fit_diagnostics(
+                        args.spectrum_path, args.output_dir, result=result, forced_redshift=args.forced_redshift
+                    )
                 print(f"\n{spectrum_name}: No good matches found")
                 # Provide concise guidance for CLI users
                 if not is_quiet:
@@ -1077,6 +1087,15 @@ def main(args: argparse.Namespace) -> int:
             
             # Save outputs
             _save_spectrum_outputs(result, args.spectrum_path, output_dir_path, args)
+
+            if not args.minimal and not getattr(args, "no_diagnostics", False):
+                from snid_sage.snid.spectral_diagnostics import save_post_fit_diagnostics
+                save_post_fit_diagnostics(
+                    args.spectrum_path,
+                    output_dir_path,
+                    result=result,
+                    forced_redshift=getattr(args, "forced_redshift", None),
+                )
 
             # Default behavior: ensure summary (.output) and plots are generated when not minimal
             # For default mode (neither minimal nor complete), we already save main result in _save_spectrum_outputs.
