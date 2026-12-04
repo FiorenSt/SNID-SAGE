@@ -1334,6 +1334,15 @@ def _save_spectrum_outputs(
             from snid_sage.snid.io import write_result
             output_file = output_dir / f"{spectrum_name}.output"
             write_result(result, str(output_file))
+
+        if not args.minimal and not getattr(args, "no_diagnostics", False) and result.success:
+            from snid_sage.snid.spectral_diagnostics import save_post_fit_diagnostics
+            save_post_fit_diagnostics(
+                spectrum_path,
+                output_dir,
+                result=result,
+                forced_redshift=getattr(args, "forced_redshift", None),
+            )
             
     except Exception as e:
         logging.getLogger('snid_sage.snid.batch').warning(f"Failed to save outputs: {e}")
@@ -1654,6 +1663,11 @@ Examples:
         "--no-plots",
         action="store_true",
         help="Do not generate plots (by default plots are saved)"
+    )
+    parser.add_argument(
+        "--no-diagnostics",
+        action="store_true",
+        help="Do not compute post-fit spectroscopic diagnostics JSON"
     )
 
 
